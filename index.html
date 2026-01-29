@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Gestor de Links</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>📎</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #141414;
+            --bg-tertiary: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --accent: #00ff88;
+            --accent-hover: #00cc6a;
+            --border: #2a2a2a;
+            --border-hover: #3a3a3a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--accent), #00ddff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+
+        /* Search Bar */
+        .search-container {
+            margin-bottom: 24px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 50px 16px 55px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 16px;
+            width: 32px;
+            height: 32px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 1.1em;
+        }
+
+        .search-clear:hover {
+            background: var(--bg-primary);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .category {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .category:hover {
+            border-color: var(--border-hover);
+        }
+
+        .category-header {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .category-header:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .category-header.editing {
+            padding: 16px 24px;
+            cursor: default;
+        }
+
+        .category-header.editing:hover {
+            background: transparent;
+        }
+
+        .category-stats {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .category-stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .category-stat .count {
+            color: var(--accent);
+        }
+
+        .collapse-indicator {
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            transition: transform 0.3s ease;
+        }
+
+        .category.collapsed .collapse-indicator {
+            transform: rotate(-90deg);
+        }
+
+        .category-icon-display {
+            font-size: 2em;
+            width: 56px;
+            height: 56px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .category-icon-display:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .category-title {
+            flex: 1;
+            font-size: 1.4em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .category-title:hover {
+            color: var(--accent);
+        }
+
+        .category-title-input {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--accent);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .category-title-input:focus {
+            outline: none;
+        }
+
+        .category-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 1.1em;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        /* Links Container */
+        .links-container {
+            padding: 0 24px 24px 24px;
+            max-height: 10000px;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease, opacity 0.3s ease;
+            opacity: 1;
+        }
+
+        .category.collapsed .links-container {
+            max-height: 0;
+            padding: 0 24px;
+            opacity: 0;
+        }
+
+        .link-item {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .link-item:hover {
+            border-color: var(--border-hover);
+        }
+
+        .link-main {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+        }
+
+        .link-favicon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .link-favicon img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
+        .link-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .link-name {
+            font-weight: 600;
+            font-size: 1.05em;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .link-custom-name {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .link-url-preview {
+            color: var(--text-secondary);
+            font-size: 0.8em;
+            font-family: 'Monaco', monospace;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .link-timestamps {
+            display: flex;
+            gap: 12px;
+            margin-top: 4px;
+            font-size: 0.75em;
+            color: var(--text-secondary);
+        }
+
+        .timestamp {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .timestamp-icon {
+            font-size: 0.9em;
+        }
+
+        .link-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .link-action-buttons {
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .link-main:hover .link-action-buttons {
+            opacity: 1;
+        }
+
+        .favorite-btn {
+            opacity: 1 !important;
+        }
+
+        .favorite-btn.active {
+            color: #ffd700;
+        }
+
+        .link-expand-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .link-expand-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .link-expand-btn.expanded {
+            background: var(--accent);
+            color: var(--bg-primary);
+            border-color: var(--accent);
+        }
+
+        /* Link Details (Expandable) */
+        .link-details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            background: var(--bg-secondary);
+            border-top: 2px solid var(--border);
+        }
+
+        .link-details.expanded {
+            max-height: 500px;
+            padding: 20px;
+        }
+
+        .detail-row {
+            margin-bottom: 12px;
+        }
+
+        .detail-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .detail-label {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-size: 0.95em;
+            word-break: break-all;
+        }
+
+        /* Add Category Button */
+        .add-category-btn {
+            width: 100%;
+            padding: 32px;
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .add-category-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        .add-category-btn .plus-icon {
+            font-size: 2em;
+            font-weight: 300;
+        }
+
+        /* Add Link Button */
+        .add-link-btn {
+            width: 100%;
+            padding: 20px;
+            background: var(--bg-primary);
+            border: 2px dashed var(--border);
+            border-radius: 14px;
+            color: var(--text-secondary);
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .add-link-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--bg-tertiary);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 550px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 24px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.6em;
+            color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .emoji-picker {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+        }
+
+        .emoji-option {
+            font-size: 1.8em;
+            padding: 8px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .emoji-option:hover {
+            background: var(--bg-secondary);
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .action-bar {
+                flex-direction: column;
+            }
+
+            .category-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📎 Mi Gestor de Links</h1>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalLinks">0</div>
+                <div class="stat-label">Links Totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalCategories">0</div>
+                <div class="stat-label">Categorías</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalFavorites">0</div>
+                <div class="stat-label">Favoritos</div>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <div class="search-wrapper">
+                <span class="search-icon">🔍</span>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Buscar links o categorías..."
+                    autocomplete="off"
+                >
+                <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display: none;">✕</button>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <button class="btn btn-primary" onclick="openLinkModal()">
+                ➕ Agregar Link
+            </button>
+            <button class="btn" onclick="openCategoryIconPicker()">
+                📁 Nueva Categoría
+            </button>
+            <button class="btn" onclick="exportData()">
+                💾 Exportar
+            </button>
+            <button class="btn" onclick="document.getElementById('importFile').click()">
+                📥 Importar
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+        </div>
+
+        <!-- Categories -->
+        <div class="categories" id="categoriesContainer">
+            <!-- Categories will be rendered here -->
+        </div>
+
+        <!-- Add Category Button -->
+        <button class="add-category-btn" onclick="createCategory()">
+            <span class="plus-icon">+</span>
+            <span>Agregar Categoría</span>
+        </button>
+    </div>
+
+    <!-- Modal para Link -->
+    <div class="modal" id="linkModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="linkModalTitle">Agregar Link</h2>
+            </div>
+            <form id="linkForm" onsubmit="saveLink(event)">
+                <input type="hidden" id="linkId">
+                <input type="hidden" id="linkCategoryId">
+                
+                <div class="form-group">
+                    <label for="linkUrl">URL del sitio web *</label>
+                    <input type="url" id="linkUrl" required placeholder="https://ejemplo.com" onblur="fetchPageTitle()">
+                </div>
+                
+                <div class="form-group">
+                    <label for="linkTitle">Nombre de la web (se detecta automático)</label>
+                    <input type="text" id="linkTitle" required placeholder="Detectando..." readonly style="opacity: 0.7;">
+                    <small style="color: var(--text-secondary); font-size: 0.85em; margin-top: 4px; display: block;">
+                        Se obtiene automáticamente de la página. Haz clic en "Editar" para cambiarlo.
+                    </small>
+                    <button type="button" class="btn" style="margin-top: 8px; padding: 8px 16px;" onclick="enableTitleEdit()">
+                        Editar nombre
+                    </button>
+                </div>
+                
+                <div class="form-group">
+                    <label for="linkCustomName">Nombre personalizado *</label>
+                    <input type="text" id="linkCustomName" required placeholder="Ej: Mi repositorio principal">
+                </div>
+                
+                <div class="form-group">
+                    <label for="linkCategory">Categoría *</label>
+                    <select id="linkCategory" required style="width: 100%; padding: 12px 16px; background: var(--bg-tertiary); border: 2px solid var(--border); border-radius: 10px; color: var(--text-primary); font-family: 'Inter', sans-serif; font-size: 15px;">
+                        <option value="">Seleccionar categoría...</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="linkDescription">Información adicional (opcional)</label>
+                    <textarea id="linkDescription" placeholder="Agrega notas, descripción o información extra..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn" onclick="closeLinkModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para seleccionar emoji de categoría -->
+    <div class="modal" id="categoryEmojiModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Selecciona un icono</h2>
+            </div>
+            <div class="emoji-picker" id="emojiPicker">
+                <!-- Emojis populares para categorías -->
+            </div>
+            <div class="form-actions">
+                <button class="btn" onclick="closeCategoryEmojiModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos en localStorage
+        let categories = JSON.parse(localStorage.getItem('bookmarkCategories')) || [];
+        let links = JSON.parse(localStorage.getItem('bookmarkLinks')) || [];
+        let currentCategoryForIcon = null;
+
+        // Emojis para categorías
+        const categoryEmojis = [
+            '📁', '💼', '🎨', '💻', '📱', '🎮', '📚', '🎵',
+            '🎬', '⚽', '🏋️', '✈️', '🍔', '🛍️', '💰', '📊',
+            '🔧', '🏠', '🌟', '❤️', '🎯', '🔥', '⚡', '🌈',
+            '🎓', '🏆', '🎪', '🎨', '📰', '🔬', '🎸', '📷'
+        ];
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            updateStats();
+            initializeEmojiPicker();
+            setupSearch();
+        });
+
+        function initializeEmojiPicker() {
+            const picker = document.getElementById('emojiPicker');
+            categoryEmojis.forEach(emoji => {
+                const option = document.createElement('div');
+                option.className = 'emoji-option';
+                option.textContent = emoji;
+                option.onclick = () => selectCategoryEmoji(emoji);
+                picker.appendChild(option);
+            });
+        }
+
+        // Setup search functionality
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchClear = document.getElementById('searchClear');
+            
+            let debounceTimer;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(debounceTimer);
+                const value = e.target.value;
+                
+                // Show/hide clear button
+                searchClear.style.display = value ? 'flex' : 'none';
+                
+                debounceTimer = setTimeout(() => {
+                    filterContent(value);
+                }, 300);
+            });
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const searchClear = document.getElementById('searchClear');
+            searchInput.value = '';
+            searchClear.style.display = 'none';
+            filterContent('');
+        }
+
+        function filterContent(searchTerm) {
+            const term = searchTerm.toLowerCase().trim();
+            
+            if (!term) {
+                // Show all categories
+                document.querySelectorAll('.category').forEach(cat => {
+                    cat.style.display = 'block';
+                });
+                return;
+            }
+
+            categories.forEach(category => {
+                const categoryEl = document.querySelector(`[data-category-id="${category.id}"]`);
+                const categoryLinks = links.filter(link => link.categoryId === category.id);
+                
+                // Check if category name matches
+                const categoryMatches = category.name.toLowerCase().includes(term);
+                
+                // Check if any link matches
+                const matchingLinks = categoryLinks.filter(link => 
+                    link.title.toLowerCase().includes(term) ||
+                    link.customName.toLowerCase().includes(term) ||
+                    link.url.toLowerCase().includes(term) ||
+                    (link.description && link.description.toLowerCase().includes(term))
+                );
+
+                if (categoryMatches || matchingLinks.length > 0) {
+                    categoryEl.style.display = 'block';
+                    
+                    // Show/hide individual links
+                    categoryLinks.forEach(link => {
+                        const linkEl = categoryEl.querySelector(`[data-link-id="${link.id}"]`);
+                        if (linkEl) {
+                            const linkMatches = 
+                                link.title.toLowerCase().includes(term) ||
+                                link.customName.toLowerCase().includes(term) ||
+                                link.url.toLowerCase().includes(term) ||
+                                (link.description && link.description.toLowerCase().includes(term));
+                            
+                            linkEl.style.display = (categoryMatches || linkMatches) ? 'block' : 'none';
+                        }
+                    });
+                } else {
+                    categoryEl.style.display = 'none';
+                }
+            });
+        }
+
+        // Obtener favicon de la URL
+        function getFaviconUrl(url) {
+            try {
+                const domain = new URL(url).hostname;
+                return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+            } catch (e) {
+                return '';
+            }
+        }
+
+        // Formatear fecha relativa
+        function getRelativeTime(dateString) {
+            if (!dateString) return 'Nunca';
+            
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Ahora';
+            if (diffMins < 60) return `${diffMins}m`;
+            if (diffHours < 24) return `${diffHours}h`;
+            if (diffDays < 7) return `${diffDays}d`;
+            if (diffDays < 30) return `${Math.floor(diffDays / 7)}sem`;
+            if (diffDays < 365) return `${Math.floor(diffDays / 30)}mes`;
+            return `${Math.floor(diffDays / 365)}a`;
+        }
+
+        // Guardar en localStorage
+        function saveToStorage() {
+            localStorage.setItem('bookmarkCategories', JSON.stringify(categories));
+            localStorage.setItem('bookmarkLinks', JSON.stringify(links));
+        }
+
+        // Generar ID único
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Crear categoría
+        function createCategory() {
+            const id = generateId();
+            const category = {
+                id,
+                name: 'Categoría ' + (categories.length + 1),
+                emoji: '📁',
+                createdAt: new Date().toISOString()
+            };
+            categories.push(category);
+            saveToStorage();
+            renderCategories();
+            updateStats();
+            // Auto-focus en el título para editar
+            setTimeout(() => {
+                const element = document.querySelector(`[data-category-id="${id}"] .category-title`);
+                if (element) element.click();
+            }, 100);
+        }
+
+        // Editar nombre de categoría inline
+        function editCategoryName(categoryId) {
+            const category = categories.find(c => c.id === categoryId);
+            if (!category) return;
+
+            const headerEl = document.querySelector(`[data-category-id="${categoryId}"] .category-header`);
+            headerEl.classList.add('editing');
+            
+            const titleEl = headerEl.querySelector('.category-title');
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'category-title-input';
+            input.value = category.name;
+            
+            titleEl.replaceWith(input);
+            input.focus();
+            input.select();
+
+            const saveEdit = () => {
+                category.name = input.value || 'Sin nombre';
+                saveToStorage();
+                renderCategories();
+            };
+
+            input.addEventListener('blur', saveEdit);
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    input.blur();
+                } else if (e.key === 'Escape') {
+                    renderCategories();
+                }
+            });
+        }
+
+        // Abrir selector de emoji
+        function openCategoryIconPicker(categoryId = null) {
+            currentCategoryForIcon = categoryId;
+            document.getElementById('categoryEmojiModal').classList.add('active');
+        }
+
+        function closeCategoryEmojiModal() {
+            document.getElementById('categoryEmojiModal').classList.remove('active');
+            currentCategoryForIcon = null;
+        }
+
+        function selectCategoryEmoji(emoji) {
+            if (currentCategoryForIcon) {
+                const category = categories.find(c => c.id === currentCategoryForIcon);
+                if (category) {
+                    category.emoji = emoji;
+                    saveToStorage();
+                    renderCategories();
+                }
+            } else {
+                // Nueva categoría
+                createCategory();
+                const newCategory = categories[categories.length - 1];
+                newCategory.emoji = emoji;
+                saveToStorage();
+                renderCategories();
+            }
+            closeCategoryEmojiModal();
+        }
+
+        // Renderizar categorías
+        function renderCategories() {
+            const container = document.getElementById('categoriesContainer');
+            
+            if (categories.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            categories.forEach(category => {
+                const categoryLinks = links.filter(link => link.categoryId === category.id);
+                const favoriteCount = categoryLinks.filter(link => link.favorite).length;
+                const totalCount = categoryLinks.length;
+
+                const categoryEl = document.createElement('div');
+                categoryEl.className = 'category';
+                categoryEl.setAttribute('data-category-id', category.id);
+                
+                categoryEl.innerHTML = `
+                    <div class="category-header" onclick="toggleCategory('${category.id}')">
+                        <div class="category-icon-display" onclick="event.stopPropagation(); openCategoryIconPicker('${category.id}')">
+                            ${category.emoji}
+                        </div>
+                        <div class="category-title" onclick="event.stopPropagation(); editCategoryName('${category.id}')">
+                            ${category.name}
+                        </div>
+                        <div class="category-stats">
+                            <div class="category-stat">
+                                <span>⭐</span>
+                                <span class="count">${favoriteCount}</span>
+                            </div>
+                            <div class="category-stat">
+                                <span>🔗</span>
+                                <span class="count">${totalCount}</span>
+                            </div>
+                        </div>
+                        <div class="category-actions" onclick="event.stopPropagation()">
+                            <button class="icon-btn" onclick="deleteCategory('${category.id}')" title="Eliminar">
+                                🗑️
+                            </button>
+                        </div>
+                        <span class="collapse-indicator">▼</span>
+                    </div>
+                    <div class="links-container">
+                        ${categoryLinks.map(link => {
+                            const faviconUrl = getFaviconUrl(link.url);
+                            const createdTime = getRelativeTime(link.createdAt);
+                            const lastOpenedTime = getRelativeTime(link.lastOpened);
+                            
+                            return `
+                                <div class="link-item" data-link-id="${link.id}">
+                                    <div class="link-main" onclick="openLinkInNewTab('${link.url}', '${link.id}')">
+                                        <div class="link-favicon">
+                                            <img src="${faviconUrl}" alt="" onerror="this.style.display='none';">
+                                        </div>
+                                        <div class="link-info">
+                                            <div class="link-name">${link.title}</div>
+                                            <div class="link-custom-name">${link.customName}</div>
+                                            <div class="link-url-preview">${link.url}</div>
+                                            <div class="link-timestamps">
+                                                <div class="timestamp" title="Fecha de creación">
+                                                    <span class="timestamp-icon">➕</span>
+                                                    <span>${createdTime}</span>
+                                                </div>
+                                                <div class="timestamp" title="Última vez abierto">
+                                                    <span class="timestamp-icon">👁️</span>
+                                                    <span>${lastOpenedTime}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="link-actions" onclick="event.stopPropagation()">
+                                            <div class="link-action-buttons">
+                                                <button class="icon-btn" onclick="editLink('${link.id}')" title="Editar">
+                                                    ✏️
+                                                </button>
+                                                <button class="icon-btn" onclick="deleteLink('${link.id}')" title="Eliminar">
+                                                    🗑️
+                                                </button>
+                                            </div>
+                                            <button class="icon-btn favorite-btn ${link.favorite ? 'active' : ''}" onclick="toggleFavorite('${link.id}')" title="Favorito">
+                                                ${link.favorite ? '⭐' : '☆'}
+                                            </button>
+                                        </div>
+                                        <button class="link-expand-btn" onclick="event.stopPropagation(); toggleLinkDetails('${link.id}')">
+                                            ▼
+                                        </button>
+                                    </div>
+                                    <div class="link-details" id="details-${link.id}">
+                                        <div class="detail-row">
+                                            <div class="detail-label">URL Completa</div>
+                                            <div class="detail-value">${link.url}</div>
+                                        </div>
+                                        ${link.description ? `
+                                            <div class="detail-row">
+                                                <div class="detail-label">Información Adicional</div>
+                                                <div class="detail-value">${link.description}</div>
+                                            </div>
+                                        ` : ''}
+                                        <div class="detail-row">
+                                            <div class="detail-label">Agregado</div>
+                                            <div class="detail-value">${new Date(link.createdAt).toLocaleDateString('es-ES', {
+                                                year: 'numeric',
+                                                month: 'long',
+                                                day: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            })}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                        <button class="add-link-btn" onclick="openLinkModal('${category.id}')">
+                            <span style="font-size: 1.5em;">+</span>
+                            <span>Agregar link</span>
+                        </button>
+                    </div>
+                `;
+                
+                container.appendChild(categoryEl);
+            });
+
+            updateCategorySelect();
+        }
+
+        // Toggle categoría (plegar/desplegar)
+        function toggleCategory(categoryId) {
+            const categoryEl = document.querySelector(`[data-category-id="${categoryId}"]`);
+            categoryEl.classList.toggle('collapsed');
+        }
+
+        // Toggle detalles del link
+        function toggleLinkDetails(linkId) {
+            const detailsEl = document.getElementById(`details-${linkId}`);
+            const btnEl = document.querySelector(`[data-link-id="${linkId}"] .link-expand-btn`);
+            
+            if (detailsEl.classList.contains('expanded')) {
+                detailsEl.classList.remove('expanded');
+                btnEl.classList.remove('expanded');
+                btnEl.textContent = '▼';
+            } else {
+                detailsEl.classList.add('expanded');
+                btnEl.classList.add('expanded');
+                btnEl.textContent = '▲';
+            }
+        }
+
+        // Abrir link en nueva pestaña
+        function openLinkInNewTab(url, linkId) {
+            // Update last opened timestamp
+            const link = links.find(l => l.id === linkId);
+            if (link) {
+                link.lastOpened = new Date().toISOString();
+                saveToStorage();
+                renderCategories();
+            }
+            window.open(url, '_blank');
+        }
+
+        // Toggle favorito
+        function toggleFavorite(linkId) {
+            const link = links.find(l => l.id === linkId);
+            if (link) {
+                link.favorite = !link.favorite;
+                saveToStorage();
+                renderCategories();
+                updateStats();
+            }
+        }
+
+        // Eliminar categoría
+        function deleteCategory(categoryId) {
+            const categoryLinks = links.filter(l => l.categoryId === categoryId);
+            const message = categoryLinks.length > 0 
+                ? `Esta categoría tiene ${categoryLinks.length} link(s). ¿Estás seguro de eliminarla?`
+                : '¿Estás seguro de eliminar esta categoría?';
+            
+            if (confirm(message)) {
+                categories = categories.filter(c => c.id !== categoryId);
+                links = links.filter(l => l.categoryId !== categoryId);
+                saveToStorage();
+                renderCategories();
+                updateStats();
+            }
+        }
+
+        // Obtener el título de la página automáticamente
+        async function fetchPageTitle() {
+            const urlInput = document.getElementById('linkUrl');
+            const titleInput = document.getElementById('linkTitle');
+            const url = urlInput.value;
+            
+            if (!url) return;
+            
+            try {
+                // Intentar obtener el título de la página
+                titleInput.value = 'Obteniendo título...';
+                titleInput.style.opacity = '0.5';
+                
+                // Extraer el dominio como fallback
+                const urlObj = new URL(url);
+                let siteName = urlObj.hostname.replace('www.', '');
+                
+                // Capitalizar primera letra
+                siteName = siteName.split('.')[0];
+                siteName = siteName.charAt(0).toUpperCase() + siteName.slice(1);
+                
+                // Usar el dominio como nombre por defecto
+                titleInput.value = siteName;
+                titleInput.style.opacity = '1';
+                
+            } catch (e) {
+                titleInput.value = 'Sitio Web';
+                titleInput.style.opacity = '1';
+            }
+        }
+
+        // Habilitar edición del título
+        function enableTitleEdit() {
+            const titleInput = document.getElementById('linkTitle');
+            titleInput.removeAttribute('readonly');
+            titleInput.style.opacity = '1';
+            titleInput.focus();
+            titleInput.select();
+        }
+
+        // Modales - Link
+        function openLinkModal(categoryId = null, linkId = null) {
+            const modal = document.getElementById('linkModal');
+            const form = document.getElementById('linkForm');
+            const titleInput = document.getElementById('linkTitle');
+            form.reset();
+            
+            // Reset title input to readonly state
+            titleInput.setAttribute('readonly', 'readonly');
+            titleInput.style.opacity = '0.7';
+            
+            if (linkId) {
+                const link = links.find(l => l.id === linkId);
+                if (link) {
+                    document.getElementById('linkModalTitle').textContent = 'Editar Link';
+                    document.getElementById('linkId').value = link.id;
+                    document.getElementById('linkTitle').value = link.title;
+                    document.getElementById('linkUrl').value = link.url;
+                    document.getElementById('linkCustomName').value = link.customName || '';
+                    document.getElementById('linkDescription').value = link.description || '';
+                    document.getElementById('linkCategory').value = link.categoryId;
+                    document.getElementById('linkCategoryId').value = link.categoryId;
+                    // Enable editing for existing links
+                    titleInput.removeAttribute('readonly');
+                    titleInput.style.opacity = '1';
+                }
+            } else {
+                document.getElementById('linkModalTitle').textContent = 'Agregar Link';
+                titleInput.value = '';
+                titleInput.placeholder = 'Detectando...';
+                if (categoryId) {
+                    document.getElementById('linkCategory').value = categoryId;
+                    document.getElementById('linkCategoryId').value = categoryId;
+                }
+            }
+            
+            modal.classList.add('active');
+        }
+
+        function closeLinkModal() {
+            document.getElementById('linkModal').classList.remove('active');
+        }
+
+        function saveLink(event) {
+            event.preventDefault();
+            
+            const linkId = document.getElementById('linkId').value;
+            const existingLink = linkId ? links.find(l => l.id === linkId) : null;
+            
+            const linkData = {
+                id: linkId || generateId(),
+                title: document.getElementById('linkTitle').value,
+                url: document.getElementById('linkUrl').value,
+                customName: document.getElementById('linkCustomName').value,
+                description: document.getElementById('linkDescription').value,
+                categoryId: document.getElementById('linkCategory').value,
+                favorite: existingLink?.favorite || false,
+                createdAt: existingLink?.createdAt || new Date().toISOString(),
+                lastOpened: existingLink?.lastOpened || null
+            };
+            
+            if (linkId) {
+                const index = links.findIndex(l => l.id === linkId);
+                links[index] = linkData;
+            } else {
+                links.push(linkData);
+            }
+            
+            saveToStorage();
+            renderCategories();
+            updateStats();
+            closeLinkModal();
+        }
+
+        function editLink(linkId) {
+            openLinkModal(null, linkId);
+        }
+
+        function deleteLink(linkId) {
+            if (confirm('¿Estás seguro de eliminar este link?')) {
+                links = links.filter(l => l.id !== linkId);
+                saveToStorage();
+                renderCategories();
+                updateStats();
+            }
+        }
+
+        // Actualizar select de categorías
+        function updateCategorySelect() {
+            const select = document.getElementById('linkCategory');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">Seleccionar categoría...</option>';
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = `${category.emoji} ${category.name}`;
+                select.appendChild(option);
+            });
+            if (currentValue) select.value = currentValue;
+        }
+
+        // Estadísticas
+        function updateStats() {
+            document.getElementById('totalLinks').textContent = links.length;
+            document.getElementById('totalCategories').textContent = categories.length;
+            document.getElementById('totalFavorites').textContent = links.filter(l => l.favorite).length;
+        }
+
+        // Exportar/Importar
+        function exportData() {
+            const data = {
+                categories,
+                links,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bookmarks-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (confirm('¿Quieres reemplazar tus datos actuales o combinarlos?')) {
+                        categories = data.categories || [];
+                        links = data.links || [];
+                    } else {
+                        categories = [...categories, ...(data.categories || [])];
+                        links = [...links, ...(data.links || [])];
+                    }
+                    saveToStorage();
+                    renderCategories();
+                    updateStats();
+                    alert('¡Datos importados exitosamente!');
+                } catch (error) {
+                    alert('Error al importar el archivo.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Cerrar modales con ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLinkModal();
+                closeCategoryEmojiModal();
+            }
+        });
+
+        // Cerrar modal al hacer click fuera
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

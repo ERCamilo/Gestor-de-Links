@@ -834,10 +834,11 @@
         </div>
     </div>
 
+    <script src="db.js"></script>
     <script>
-        // Datos en localStorage
-        let categories = JSON.parse(localStorage.getItem('bookmarkCategories')) || [];
-        let links = JSON.parse(localStorage.getItem('bookmarkLinks')) || [];
+        // Estado en memoria sincronizado con IndexedDB (con migración automática desde localStorage)
+        let categories = [];
+        let links = [];
         let currentCategoryForIcon = null;
 
         // Emojis para categorías
@@ -849,7 +850,10 @@
         ];
 
         // Inicializar
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
+            const storageState = await GestorLinksDB.init();
+            categories = storageState.categories;
+            links = storageState.links;
             renderCategories();
             updateStats();
             initializeEmojiPicker();
@@ -972,10 +976,13 @@
             return `${Math.floor(diffDays / 365)}a`;
         }
 
-        // Guardar en localStorage
+        // Guardar en IndexedDB (con cola transaccional y fallback a localStorage)
         function saveToStorage() {
-            localStorage.setItem('bookmarkCategories', JSON.stringify(categories));
-            localStorage.setItem('bookmarkLinks', JSON.stringify(links));
+            return GestorLinksDB.saveAll(categories, links).catch((error) => {
+                console.error('Error al guardar en almacenamiento:', error);
+                alert('No se pudieron guardar los cambios en el almacenamiento local.');
+                throw error;
+            });
         }
 
         // Generar ID único
@@ -1425,7 +1432,7 @@
             if (!file) return;
             
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = async (e) => {
                 try {
                     const data = JSON.parse(e.target.result);
                     if (confirm('¿Quieres reemplazar tus datos actuales o combinarlos?')) {
@@ -1435,7 +1442,7 @@
                         categories = [...categories, ...(data.categories || [])];
                         links = [...links, ...(data.links || [])];
                     }
-                    saveToStorage();
+                    await saveToStorage();
                     renderCategories();
                     updateStats();
                     alert('¡Datos importados exitosamente!');
